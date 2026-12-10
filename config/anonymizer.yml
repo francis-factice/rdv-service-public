@@ -120,6 +120,7 @@ tables:
       - display_saturdays
       - display_cancelled_rdv
       - display_extended_hours
+      - calendar_density
       - plage_ouverture_notification_level
       - absence_notification_level
       - outlook_disconnect_in_progress

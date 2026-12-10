@@ -64,5 +64,16 @@ RSpec.describe Admin::Planning::AgendasController, type: :controller do
         expect(agent.reload.display_extended_hours).to be(false)
       end
     end
+
+    context "pour la densité de l'agenda" do
+      it "est standard par défaut" do
+        expect(agent.calendar_density).to eq("standard")
+      end
+
+      it "change la densité de l'agenda de l'agent courant" do
+        put :toggle_displays, params: { id: agent.id, organisation_id: organisation.id, agent: { calendar_density: "compact" } }
+        expect(agent.reload.calendar_density).to eq("compact")
+      end
+    end
   end
 end

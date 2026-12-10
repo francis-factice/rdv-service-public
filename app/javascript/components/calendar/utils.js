@@ -359,11 +359,24 @@ const handleAjaxError = (error) => {
   }
 };
 
-export const calendarTimeRange = ({ displayExtendedHours }) => {
+// Densité de l'agenda : ne joue que sur la hauteur du calendrier.
+// - compact  : un créneau par heure, l'agenda est deux fois moins haut
+// - standard : un créneau toutes les 30 minutes (comportement par défaut de FullCalendar)
+// - extended : créneaux de 30 minutes agrandis, pour distinguer les RDV très courts
+const CALENDAR_DENSITY_OPTIONS = {
+  compact: { slotDuration: '01:00:00' },
+  standard: {},
+  extended: { slotMinHeight: 80 },
+};
+
+export const calendarDensity = ({ calendarDensity }) => CALENDAR_DENSITY_OPTIONS[calendarDensity] || {};
+
+export const calendarTimeRange = ({ displayExtendedHours, calendarDensity: density }) => {
+  const densityOptions = calendarDensity({ calendarDensity: density });
   if (displayExtendedHours === "true") {
-    return { slotMinTime: '00:00:00', slotMaxTime: '24:00:00', scrollTime: '07:00:00', height: 700 };
+    return { slotMinTime: '00:00:00', slotMaxTime: '24:00:00', scrollTime: '07:00:00', height: 700, ...densityOptions };
   }
-  return { slotMinTime: '07:00:00', slotMaxTime: '20:00:00' };
+  return { slotMinTime: '07:00:00', slotMaxTime: '20:00:00', ...densityOptions };
 };
 
 export { classicTheme, buttonHintsButtons, defaultFullCalendarConfig, eventRenderer, setupRealtimeRefresh, setupAllDaySlotToggle, handleAjaxError }

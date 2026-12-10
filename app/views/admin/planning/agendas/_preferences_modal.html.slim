@@ -28,5 +28,13 @@ dialog#agenda-preferences-modal.fr-modal[aria-labelledby="agenda-preferences-mod
 
                 = f.dsfr_check_box :display_extended_hours, label: "Afficher l'amplitude horaire complète (00h–24h)"
 
+              ruby:
+                calendar_density_options = [
+                  { value: "compact", label: "Compacte", hint: "Agenda moins haut, un repère par heure" },
+                  { value: "standard", label: "Standard", hint: "Un repère toutes les 30 minutes" },
+                  { value: "extended", label: "Étendue", hint: "Agenda plus haut, pour distinguer les RDV très courts" },
+                ].map { |option| option.merge(checked: current_agent.calendar_density == option[:value]) }
+              = f.dsfr_radio_buttons :calendar_density, calendar_density_options, legend: "Densité de l’agenda"
+
               / .mt-2
               = f.submit "Enregistrer", class: "fr-btn"

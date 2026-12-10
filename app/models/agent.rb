@@ -65,6 +65,13 @@ class Agent < ApplicationRecord
 
   MENSHEN_ACCESS_TOKEN_RENEWAL_DELAY = 1.month
 
+  # Densité (hauteur) de l'affichage de l'agenda
+  enum :calendar_density, {
+    compact: "compact",
+    standard: "standard",
+    extended: "extended",
+  }, prefix: true, validate: true
+
   enum :rdv_notifications_level, {
     all: "all",       # notify of all rdv changes
     others: "others", # notify of changes made by other agents or users
