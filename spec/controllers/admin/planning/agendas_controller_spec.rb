@@ -71,8 +71,8 @@ RSpec.describe Admin::Planning::AgendasController, type: :controller do
       end
 
       it "change la densité de l'agenda de l'agent courant" do
-        put :toggle_displays, params: { id: agent.id, organisation_id: organisation.id, agent: { calendar_density: "compact" } }
-        expect(agent.reload.calendar_density).to eq("compact")
+        put :toggle_displays, params: { id: agent.id, organisation_id: organisation.id, agent: { calendar_density: "spacious" } }
+        expect(agent.reload.calendar_density).to eq("spacious")
       end
     end
   end

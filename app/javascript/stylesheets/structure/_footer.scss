@@ -5,22 +5,34 @@
 }
 
 // only used for agents
+// Le pied de page est dans le flux (et non en position absolue) : il reste ainsi
+// sous le contenu, même quand la page est très haute (agenda en densité spacieuse).
+// Le body est une colonne flex qui occupe au moins toute la hauteur de la fenêtre,
+// ce qui garde le pied de page en bas des pages courtes.
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.content-and-left-menu-wrapper {
+  flex: 1 0 auto;
+}
+
 .footer {
   border-top: 1px solid rgba($gray-600, 0.2);
-  bottom: 0;
+  flex-shrink: 0;
   padding: 19px 30px 20px;
-  position: absolute;
-  right: 0;
-  left: $leftbar-width;
+  margin-left: $leftbar-width;
 }
 
 .footer.footer--full-width {
-  left: 0;
+  margin-left: 0;
 }
 
 @include media-breakpoint-down(sm) {
   .footer {
-    left: 0 !important;
+    margin-left: 0 !important;
     text-align: center;
   }
 }

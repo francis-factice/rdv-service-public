@@ -360,13 +360,11 @@ const handleAjaxError = (error) => {
 };
 
 // Densité de l'agenda : ne joue que sur la hauteur du calendrier.
-// - compact  : un créneau par heure, l'agenda est deux fois moins haut
-// - standard : un créneau toutes les 30 minutes (comportement par défaut de FullCalendar)
-// - extended : créneaux de 30 minutes agrandis, pour distinguer les RDV très courts
+// - standard : hauteur par défaut de FullCalendar
+// - spacious : créneaux de 30 minutes agrandis, pour distinguer les RDV très courts
 const CALENDAR_DENSITY_OPTIONS = {
-  compact: { slotDuration: '01:00:00' },
   standard: {},
-  extended: { slotMinHeight: 80 },
+  spacious: { slotMinHeight: 80 },
 };
 
 export const calendarDensity = ({ calendarDensity }) => CALENDAR_DENSITY_OPTIONS[calendarDensity] || {};

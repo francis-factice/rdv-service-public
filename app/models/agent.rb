@@ -67,9 +67,8 @@ class Agent < ApplicationRecord
 
   # Densité (hauteur) de l'affichage de l'agenda
   enum :calendar_density, {
-    compact: "compact",
     standard: "standard",
-    extended: "extended",
+    spacious: "spacious",
   }, prefix: true, validate: true
 
   enum :rdv_notifications_level, {
