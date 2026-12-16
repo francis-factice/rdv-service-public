@@ -37,8 +37,7 @@ html lang="fr"
                     .page-title-right
                       = yield :right_of_page_title
               = yield
-
-      = render "layouts/agent_footer"
+        = render "layouts/agent_footer"
     - if current_agent.organisations_count > 1
       = render "layouts/left_menu/organisation_switcher_modal"
     #modal-holder

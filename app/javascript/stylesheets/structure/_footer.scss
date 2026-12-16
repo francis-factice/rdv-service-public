@@ -5,33 +5,25 @@
 }
 
 // only used for agents
+// Le footer est dans le flux (en bas de <main>, voir layouts/application_agent) :
+// un positionnement absolu par rapport à <html> le laissait au milieu de l'agenda
+// quand le contenu (FullCalendar) s'allonge après le chargement, notamment sous Firefox.
 .footer {
   border-top: 1px solid rgba($gray-600, 0.2);
-  bottom: 0;
   padding: 19px 30px 20px;
-  position: absolute;
-  right: 0;
-  left: $leftbar-width;
 }
 
+// Layout de configuration : pas de menu latéral, footer calé en bas de page
 .footer.footer--full-width {
+  bottom: 0;
   left: 0;
+  position: absolute;
+  right: 0;
 }
 
 @include media-breakpoint-down(sm) {
   .footer {
     text-align: center;
-  }
-}
-
-// Sous le breakpoint md, .content-and-left-menu-wrapper est en colonne :
-// le footer est placé dans le flux, après le contenu. Le positionnement absolu
-// par rapport à <html> est mal calculé par Firefox quand le contenu (ex. l'agenda)
-// déborde de la hauteur de la page, et le footer se retrouve au milieu du contenu.
-@include media-breakpoint-down(md) {
-  .footer {
-    position: static;
-    left: auto !important;
   }
 }
 
