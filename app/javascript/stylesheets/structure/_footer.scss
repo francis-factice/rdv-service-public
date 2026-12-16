@@ -20,8 +20,18 @@
 
 @include media-breakpoint-down(sm) {
   .footer {
-    left: 0 !important;
     text-align: center;
+  }
+}
+
+// Sous le breakpoint md, .content-and-left-menu-wrapper est en colonne :
+// le footer est placé dans le flux, après le contenu. Le positionnement absolu
+// par rapport à <html> est mal calculé par Firefox quand le contenu (ex. l'agenda)
+// déborde de la hauteur de la page, et le footer se retrouve au milieu du contenu.
+@include media-breakpoint-down(md) {
+  .footer {
+    position: static;
+    left: auto !important;
   }
 }
 

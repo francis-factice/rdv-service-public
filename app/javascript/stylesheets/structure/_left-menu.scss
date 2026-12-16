@@ -13,6 +13,11 @@
     100vh - 73px
   ); // 73px correspond à la taille du header, arrondie au supérieur
   padding-bottom: 90px; // taille du footer, plus un peu de marge
+
+  // En colonne (< md), le footer est dans le flux : pas besoin de réserver sa place
+  @include media-breakpoint-down(md) {
+    padding-bottom: 0;
+  }
 }
 
 .left-side-menu-wrapper {
