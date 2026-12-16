@@ -147,6 +147,19 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
       end
     end
 
+    context "quand le serveur Caldav signale une suppression par une réponse 404" do
+      it "supprime l’événement local sans appel supplémentaire au serveur" do
+        url = "https://ox8-oidc.ox8-oidc.osprod.dimail1.numerique.gouv.fr/dav/caldav/1234_calendar_id/event_deleted_with_404.ics"
+        ExternalCalendarEvent.create!(agent:, url:, starts_at: Time.zone.tomorrow.change(hour: 9), ends_at: Time.zone.tomorrow.change(hour: 10))
+
+        # La cassette ne contient que le sync-collection : un multiget ferait échouer VCR
+        VCR.use_cassette("caldav/sync_with_404_deletion") do
+          expect { described_class.new.perform(agent.id) }.to change(ExternalCalendarEvent, :count).by(-1)
+        end
+        expect(agent.caldav_config.reload.caldav_sync_token).to eq("token-after-delete")
+      end
+    end
+
     context "quand le serveur Caldav signale une suppression via un calendar_data vide (Suite Numérique)" do
       it "supprime l’événement local correspondant" do
         ExternalCalendarEvent.create(

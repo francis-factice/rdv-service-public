@@ -3,7 +3,7 @@ class Caldav::Event
     @calendav_event = calendav_event
   end
 
-  delegate :url, :calendar_data, :dtend, to: :@calendav_event
+  delegate :url, :calendar_data, :dtend, :etag, to: :@calendav_event
 
   def to_external_calendar_event_hash(agent_id)
     {

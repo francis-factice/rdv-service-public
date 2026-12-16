@@ -77,12 +77,13 @@ class Caldav::FetchEvents
     new_sync_token = collection.sync_token
 
     changes = collection.changes.map { Caldav::Event.new(_1) }
-    # Selon les serveurs (Suite Numérique, BlueMind...), un calendar_data vide signale soit une suppression,
-    # soit une création/modification dont le contenu n'est pas inclus dans la réponse du sync-collection.
-    # On ne peut pas les distinguer : on redemande donc ces événements au serveur (calendar-multiget).
-    # Ceux qui n'existent plus ne sont pas renvoyés, et sont donc bien considérés comme supprimés.
+    # Une suppression est signalée par une réponse 404, sans etag ni calendar_data (cas standard, ex : La Suite actuelle).
+    # Mais certains serveurs renvoient un calendar_data vide avec un etag, soit pour signaler une suppression
+    # (ancienne version de La Suite), soit pour une création/modification dont le contenu n'est pas inclus dans la
+    # réponse du sync-collection (BlueMind). On ne peut pas distinguer ces cas : on redemande ces événements au serveur
+    # (calendar-multiget). Ceux qui n'existent plus ne sont pas renvoyés, et sont donc bien considérés comme supprimés.
     changes_without_data, changes_with_data = changes.partition { _1.calendar_data.blank? }
-    refetched_events = refetch_events(changes_without_data.map(&:url))
+    refetched_events = refetch_events(changes_without_data.select { _1.etag.present? }.map(&:url))
     changes = changes_with_data + refetched_events
 
     updated_events, deleted_events = changes.partition do |event|
