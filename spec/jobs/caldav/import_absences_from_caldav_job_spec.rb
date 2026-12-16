@@ -121,6 +121,32 @@ RSpec.describe Caldav::ImportAbsencesFromCaldavJob do
       end
     end
 
+    # BlueMind renvoie un calendar_data vide pour les événements créés ou modifiés (et pas seulement supprimés) :
+    # il faut alors redemander leur contenu au serveur.
+    context "quand le serveur Caldav renvoie un calendar_data vide pour un événement créé ou modifié (BlueMind)" do
+      let(:event_url) { "https://ox8-oidc.ox8-oidc.osprod.dimail1.numerique.gouv.fr/dav/caldav/1234_calendar_id/bluemind-event.ics" }
+
+      it "récupère le contenu de l’événement et l’importe, et met à jour le sync token" do
+        VCR.use_cassette("caldav/sync_with_empty_calendar_data_then_multiget") do
+          expect { described_class.new.perform(agent.id) }.to change(ExternalCalendarEvent, :count).by(1)
+        end
+
+        event = ExternalCalendarEvent.find_by!(agent:, url: event_url)
+        expect(event.etag).to eq("\"etag-bluemind-2\"")
+        expect(agent.caldav_config.reload.caldav_sync_token).to eq("bmdav_1_5")
+      end
+
+      it "met à jour un événement déjà enregistré localement au lieu de le supprimer" do
+        ExternalCalendarEvent.create!(agent:, url: event_url, starts_at: Time.zone.tomorrow.change(hour: 14), ends_at: Time.zone.tomorrow.change(hour: 15), etag: "old")
+
+        VCR.use_cassette("caldav/sync_with_empty_calendar_data_then_multiget") do
+          expect { described_class.new.perform(agent.id) }.not_to change(ExternalCalendarEvent, :count)
+        end
+
+        expect(ExternalCalendarEvent.find_by!(agent:, url: event_url).etag).to eq("\"etag-bluemind-2\"")
+      end
+    end
+
     context "quand le serveur Caldav signale une suppression via un calendar_data vide (Suite Numérique)" do
       it "supprime l’événement local correspondant" do
         ExternalCalendarEvent.create(

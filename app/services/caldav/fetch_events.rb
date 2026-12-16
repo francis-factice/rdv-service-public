@@ -76,11 +76,22 @@ class Caldav::FetchEvents
     collection = caldav_client.calendars.sync(caldav_config.caldav_agenda_url, caldav_config.caldav_sync_token)
     new_sync_token = collection.sync_token
 
-    updated_events, deleted_events = collection.changes.map { Caldav::Event.new(_1) }.partition do |event|
-      event.calendar_data && # Le serveur Caldav de la Suite Numérique signale une suppression à travers un calendar_data vide.
+    changes = collection.changes.map { Caldav::Event.new(_1) }
+    # Selon les serveurs (Suite Numérique, BlueMind...), un calendar_data vide signale soit une suppression,
+    # soit une création/modification dont le contenu n'est pas inclus dans la réponse du sync-collection.
+    # On ne peut pas les distinguer : on redemande donc ces événements au serveur (calendar-multiget).
+    # Ceux qui n'existent plus ne sont pas renvoyés, et sont donc bien considérés comme supprimés.
+    changes_without_data, changes_with_data = changes.partition { _1.calendar_data.blank? }
+    refetched_events = refetch_events(changes_without_data.map(&:url))
+    changes = changes_with_data + refetched_events
+
+    updated_events, deleted_events = changes.partition do |event|
+      event.calendar_data.present? &&
         event.inner_event &&
         event.blocks_calendar? # On supprime les événements modifiés qui sont « TRANSPARENT » (considérés comme libres)
     end
+    refetched_urls = refetched_events.map(&:url).to_set
+    deleted_events += changes_without_data.reject { _1.url.in?(refetched_urls) }
 
     deleted_event_urls = deleted_events.map(&:url)
 
@@ -88,6 +99,12 @@ class Caldav::FetchEvents
     deleted_event_urls += collection.deletions
 
     [updated_events, deleted_event_urls, new_sync_token]
+  end
+
+  def refetch_events(urls)
+    return [] if urls.empty?
+
+    caldav_etag_client.events(caldav_config.caldav_agenda_url, urls).map { Caldav::Event.new(_1) }
   end
 
   def initial_fetch
