@@ -2,13 +2,11 @@ class Agents::CaldavSyncController < AgentAuthController
   layout "application_agent_config"
   before_action { @active_agent_preferences_menu_item = :synchronisation }
   before_action :set_editable_caldav_config, only: %i[edit update_display]
+  before_action :authorize_caldav_config
 
-  def show
-    skip_authorization
-  end
+  def show; end
 
   def calendar_selection
-    skip_authorization
     client = Calendav::Client.new(
       Calendav::Credentials::Standard.new(
         host: params[:caldav_agenda_url],
@@ -43,7 +41,6 @@ class Agents::CaldavSyncController < AgentAuthController
   end
 
   def update
-    skip_authorization
     caldav_config.assign_attributes(permitted_params)
 
     error = caldav_config_error
@@ -59,21 +56,16 @@ class Agents::CaldavSyncController < AgentAuthController
     redirect_to agents_calendar_sync_caldav_sync_path
   end
 
-  def edit
-    skip_authorization
-  end
+  def edit; end
 
   # Le nom et la couleur ne sont utilisés que pour l’affichage dans le planning : pas besoin de revérifier la connexion ni de relancer de synchro.
   def update_display
-    skip_authorization
-
     @caldav_config.update!(display_params)
     flash[:success] = "Les paramètres d’affichage de votre agenda CalDAV ont été mis à jour."
     redirect_to agents_calendar_sync_caldav_sync_path
   end
 
   def destroy
-    skip_authorization
     Caldav::MassDestroyEventsAndAbsencesJob.perform_later(current_agent)
     redirect_to agents_calendar_sync_caldav_sync_path
   end
@@ -91,6 +83,12 @@ class Agents::CaldavSyncController < AgentAuthController
   def set_editable_caldav_config
     @caldav_config = current_agent.caldav_config
     redirect_to agents_calendar_sync_caldav_sync_path if @caldav_config.nil? || @caldav_config.disconnect_in_progress?
+  end
+
+  def authorize_caldav_config
+    # Pas de `build_caldav_config` ici : la config vide serait rattachée à l’agent, et les vues la croiraient configurée.
+    config = current_agent.caldav_config || CaldavConfig.new(agent_id: current_agent.id)
+    authorize(config, policy_class: Agent::CaldavConfigPolicy)
   end
 
   # Vérifie la configuration CalDAV en 3 étapes : authentification, lecture, écriture.
