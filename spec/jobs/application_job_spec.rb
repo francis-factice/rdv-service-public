@@ -38,7 +38,7 @@ RSpec.describe ApplicationJob, type: :job do
       SensitiveJob.class_eval do
         self.log_arguments = false
 
-        def perform(_some_positional_arg, _some_kw_arg:) = raise "Something unexpected happened"
+        def perform(_some_positional_arg, _some_kw_arg:) = raise("Something unexpected happened")
       end
       SensitiveJob
     end
@@ -54,7 +54,7 @@ RSpec.describe ApplicationJob, type: :job do
     let(:job_class) do
       stub_const "SensitiveJob", Class.new(described_class)
       SensitiveJob.class_eval do
-        def perform = raise "Something unexpected happened"
+        def perform = raise("Something unexpected happened")
 
         def capture_sentry_warning_for_retry?(_exception) = false
       end
