@@ -37,7 +37,13 @@ $agent-navbar-height: calc(0.2rem + #{$logo-dsfr-max-height});
   min-height: calc(
     100vh - 73px
   ); // 73px correspond à la taille du header, arrondie au supérieur
-  padding-bottom: 90px; // taille du footer, plus un peu de marge
+  // Le footer est le dernier enfant : il est repoussé en bas de page quand le contenu est court
+  display: flex;
+  flex-direction: column;
+
+  > .content {
+    flex-grow: 1;
+  }
 }
 
 .left-side-menu-wrapper {
